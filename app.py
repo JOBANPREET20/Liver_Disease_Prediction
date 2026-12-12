@@ -78,8 +78,7 @@ def _build_explainer(mtime):
     return build_explainer(bundle["model"], CFG, bundle["background"])
 
 
-@st.cache_data
-def get_metrics():
+def get_metrics():  # uncached: must match the (mtime-reloaded) bundle after retraining
     path = ROOT / "reports" / "metrics.json"
     return json.loads(path.read_text()) if path.exists() else {}
 
