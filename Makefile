@@ -16,4 +16,4 @@ app:
 	streamlit run app.py
 
 clean:
-	rm -rf /tmp/fast_run .pytest_cache **/__pycache__
+	rm -rf /tmp/fast_run_* .pytest_cache **/__pycache__

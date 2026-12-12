@@ -255,7 +255,7 @@ def main(argv=None):
     cfg = load_config(args.config)
     if args.fast:
         cfg = apply_fast_mode(cfg)
-    output_dir = args.output_dir or (Path(tempfile.gettempdir()) / "fast_run" if args.fast else ROOT)
+    output_dir = args.output_dir or (tempfile.mkdtemp(prefix="fast_run_") if args.fast else ROOT)
     return run(cfg, Path(output_dir))
 
 
