@@ -5,13 +5,13 @@
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.7.2-orange)
 ![License](https://img.shields.io/badge/license-Apache%202.0-green)
 
-> **Abstract.** Predict liver disease from routine liver function blood test results. We study binary classification of **Liver disease** vs **No liver disease** (prevalence 71.4%) on the public *Indian Liver Patient Dataset (ILPD), UCI Machine Learning Repository* dataset
-> (n = 583, 10 features). 8 model families — from a dummy baseline and
+> **Abstract.** Predict liver disease from routine liver function blood test results. We study binary classification of **Liver disease** vs **No liver disease** (prevalence 71.2%) on the public *Indian Liver Patient Dataset (ILPD), UCI Machine Learning Repository* dataset
+> (n = 570, 10 features). 8 model families — from a dummy baseline and
 > logistic regression to gradient-boosted trees (XGBoost, LightGBM, CatBoost)
 > and a stacking ensemble — were tuned with Bayesian optimisation (Optuna TPE) and compared with
-> 5-fold x 3 repeats cross-validation. The best model by mean CV ROC AUC, **CatBoost**, achieved a held-out
-> ROC AUC of **0.797 (95% CI 0.718–0.875)**, PR AUC 0.919 (95% CI 0.869–0.957), sensitivity 0.723 and specificity 0.735 at a decision threshold of 0.68. All results are reported with 95% bootstrap confidence intervals, and predictions are explained
-> with SHAP. The most influential features were Alkaline Phosphatase (IU/L), Age, Total Bilirubin (mg/dL), Aspartate Aminotransferase / AST (IU/L) and Alanine Aminotransferase / ALT (IU/L).
+> 5-fold x 3 repeats cross-validation. The best model by mean CV ROC AUC, **SVM (RBF kernel)**, achieved a held-out
+> ROC AUC of **0.819 (95% CI 0.741–0.892)**, PR AUC 0.933 (95% CI 0.891–0.964), sensitivity 0.691 and specificity 0.879 at a decision threshold of 0.73. All results are reported with 95% bootstrap confidence intervals, and predictions are explained
+> with SHAP. The most influential features were Albumin (g/dL), Total Proteins (g/dL), Direct Bilirubin (mg/dL), Alkaline Phosphatase (IU/L) and Age.
 
 <p align="center"><img src="reports/figures/cv_model_comparison.png" width="80%"></p>
 
@@ -47,10 +47,10 @@ more rigorous protocol, following the TRIPOD reporting guideline (Collins et al.
 |---|---|
 | Source | [Indian Liver Patient Dataset (ILPD), UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/225/ilpd+indian+liver+patient+dataset) |
 | Population | patients from north-east Andhra Pradesh, India |
-| Rows / features | 583 / 10 (9 numeric, 1 categorical) |
-| Target | `Liver_Disease` — binary classification of **Liver disease** vs **No liver disease** (prevalence 71.4%) |
+| Rows / features | 570 / 10 (9 numeric, 1 categorical) |
+| Target | `Liver_Disease` — binary classification of **Liver disease** vs **No liver disease** (prevalence 71.2%) |
 | Missing values | 0.1% of feature cells (imputed inside the CV pipeline) |
-| Split | stratified 80% train (n = 466) / 20% test (n = 117), seed 42 |
+| Split | stratified 80% train (n = 456) / 20% test (n = 114), seed 42 |
 
 ![target distribution](reports/figures/target_distribution.png)
 
@@ -81,7 +81,9 @@ the best mean ROC AUC is selected and refitted on the full training set.
 - **Caveats.** Hyper-parameters were tuned on the same training data used for repeated CV, so CV scores are
   mildly optimistic and are used only to rank models; the held-out test set gives the unbiased estimate.
   Percentile bootstrap intervals collapse to a single value when a rate is 0% or 100% on the test set
-  (e.g. no false positives); such intervals understate uncertainty.
+  (e.g. no false positives); such intervals understate uncertainty. The t-test p-values compare the CV winner on
+  the same folds that selected it and are not adjusted for selection or multiple comparisons, so treat them as
+  descriptive.
 
 **Explainability.** Model-agnostic SHAP values (Lundberg & Lee, 2017) computed in the original feature space for the
 complete deployed pipeline, using a background sample of 50 training rows.
@@ -90,46 +92,46 @@ All settings live in [`config.yaml`](config.yaml); the full pipeline is in [`src
 
 ## 4. Results
 
-Selected model: **CatBoost** (highest mean CV ROC AUC).
+Selected model: **SVM (RBF kernel)** (highest mean CV ROC AUC).
 
-### Cross-validation (5-fold x 3 repeats, training set, n=466)
+### Cross-validation (5-fold x 3 repeats, training set, n=456)
 
 | Model | ROC AUC | PR AUC | Brier score | Balanced accuracy | Sensitivity (recall) | Specificity | F1 score | Fit time (s) |
 |---|---|---|---|---|---|---|---|---|
-| **CatBoost** | 0.743 ± 0.038 | 0.885 ± 0.019 | 0.191 ± 0.014 | 0.671 ± 0.052 | 0.698 ± 0.043 | 0.644 ± 0.112 | 0.758 ± 0.028 | 0.19 |
-| Stacking Ensemble | 0.740 ± 0.031 | 0.888 ± 0.020 | 0.177 ± 0.008 | 0.570 ± 0.032 | 0.916 ± 0.048 | 0.223 ± 0.073 | 0.822 ± 0.023 | 3.54 |
-| Random Forest | 0.735 ± 0.043 | 0.881 ± 0.024 | 0.178 ± 0.013 | 0.595 ± 0.053 | 0.866 ± 0.051 | 0.323 ± 0.098 | 0.810 ± 0.031 | 0.27 |
-| LightGBM | 0.734 ± 0.044 | 0.880 ± 0.024 | 0.229 ± 0.035 | 0.625 ± 0.056 | 0.836 ± 0.038 | 0.414 ± 0.094 | 0.807 ± 0.030 | 0.19 |
-| SVM (RBF kernel) | 0.721 ± 0.037 | 0.879 ± 0.027 | 0.180 ± 0.008 | 0.531 ± 0.027 | 0.964 ± 0.033 | 0.098 ± 0.073 | 0.829 ± 0.012 | 0.03 |
-| XGBoost | 0.720 ± 0.042 | 0.875 ± 0.023 | 0.211 ± 0.017 | 0.666 ± 0.035 | 0.642 ± 0.060 | 0.689 ± 0.052 | 0.725 ± 0.042 | 0.07 |
-| Logistic Regression | 0.719 ± 0.043 | 0.878 ± 0.030 | 0.220 ± 0.010 | 0.675 ± 0.060 | 0.525 ± 0.074 | 0.825 ± 0.104 | 0.655 ± 0.063 | 0.02 |
-| Dummy baseline | 0.500 ± 0.000 | 0.715 ± 0.005 | 0.204 ± 0.002 | 0.500 ± 0.000 | 1.000 ± 0.000 | 0.000 ± 0.000 | 0.834 ± 0.003 | 0.02 |
+| **SVM (RBF kernel)** | 0.730 ± 0.046 | 0.884 ± 0.024 | 0.179 ± 0.007 | 0.510 ± 0.022 | 0.989 ± 0.021 | 0.031 ± 0.049 | 0.831 ± 0.010 | 0.04 |
+| Random Forest | 0.728 ± 0.045 | 0.880 ± 0.025 | 0.201 ± 0.017 | 0.685 ± 0.055 | 0.619 ± 0.058 | 0.750 ± 0.092 | 0.719 ± 0.047 | 0.35 |
+| Stacking Ensemble | 0.723 ± 0.045 | 0.880 ± 0.025 | 0.179 ± 0.009 | 0.540 ± 0.032 | 0.956 ± 0.027 | 0.125 ± 0.070 | 0.828 ± 0.013 | 8.95 |
+| LightGBM | 0.723 ± 0.043 | 0.872 ± 0.028 | 0.211 ± 0.012 | 0.684 ± 0.053 | 0.595 ± 0.061 | 0.773 ± 0.084 | 0.704 ± 0.049 | 0.07 |
+| XGBoost | 0.722 ± 0.043 | 0.872 ± 0.026 | 0.212 ± 0.013 | 0.683 ± 0.048 | 0.578 ± 0.060 | 0.788 ± 0.073 | 0.694 ± 0.050 | 1.33 |
+| Logistic Regression | 0.722 ± 0.048 | 0.880 ± 0.024 | 0.214 ± 0.019 | 0.673 ± 0.059 | 0.560 ± 0.072 | 0.786 ± 0.115 | 0.678 ± 0.057 | 0.14 |
+| CatBoost | 0.720 ± 0.042 | 0.879 ± 0.024 | 0.207 ± 0.017 | 0.681 ± 0.055 | 0.619 ± 0.062 | 0.743 ± 0.096 | 0.718 ± 0.047 | 0.11 |
+| Dummy baseline | 0.500 ± 0.000 | 0.713 ± 0.003 | 0.205 ± 0.001 | 0.500 ± 0.000 | 1.000 ± 0.000 | 0.000 ± 0.000 | 0.832 ± 0.002 | 0.02 |
 
-### Held-out test set (n=117), 95% bootstrap CI
+### Held-out test set (n=114), 95% bootstrap CI
 
 | Model | ROC AUC | PR AUC | Brier score | Balanced accuracy | Sensitivity (recall) | Specificity | F1 score |
 |---|---|---|---|---|---|---|---|
-| CatBoost | 0.797 (0.718–0.875) | 0.919 (0.869–0.957) | 0.164 (0.136–0.194) | 0.650 (0.557–0.751) | 0.771 (0.680–0.863) | 0.529 (0.357–0.714) | 0.785 (0.710–0.849) |
-| Stacking Ensemble | 0.812 (0.737–0.886) | 0.926 (0.878–0.960) | 0.162 (0.130–0.197) | 0.588 (0.518–0.667) | 0.940 (0.885–0.988) | 0.235 (0.100–0.378) | 0.834 (0.771–0.889) |
-| Random Forest | 0.783 (0.702–0.868) | 0.910 (0.854–0.952) | 0.166 (0.131–0.204) | 0.628 (0.542–0.716) | 0.904 (0.840–0.963) | 0.353 (0.194–0.520) | 0.833 (0.769–0.888) |
-| LightGBM | 0.759 (0.673–0.842) | 0.901 (0.845–0.946) | 0.232 (0.163–0.303) | 0.637 (0.548–0.731) | 0.892 (0.822–0.953) | 0.382 (0.219–0.556) | 0.831 (0.762–0.889) |
-| SVM (RBF kernel) | 0.819 (0.748–0.890) | 0.931 (0.889–0.964) | 0.162 (0.133–0.192) | 0.511 (0.472–0.559) | 0.964 (0.918–1.000) | 0.059 (0.000–0.147) | 0.821 (0.755–0.876) |
-| XGBoost | 0.771 (0.683–0.862) | 0.898 (0.836–0.950) | 0.187 (0.153–0.220) | 0.688 (0.596–0.786) | 0.699 (0.600–0.795) | 0.676 (0.523–0.833) | 0.763 (0.675–0.837) |
-| Logistic Regression | 0.800 (0.725–0.874) | 0.924 (0.879–0.959) | 0.198 (0.178–0.214) | 0.746 (0.669–0.824) | 0.639 (0.542–0.747) | 0.853 (0.730–0.967) | 0.752 (0.672–0.828) |
-| Dummy baseline | 0.500 (0.500–0.500) | 0.709 (0.615–0.786) | 0.206 (0.173–0.247) | 0.500 (0.500–0.500) | 1.000 (1.000–1.000) | 0.000 (0.000–0.000) | 0.830 (0.762–0.880) |
-| **Final: calibrated CatBoost @ threshold 0.680** | 0.797 (0.718–0.875) | 0.919 (0.869–0.957) | 0.163 (0.130–0.198) | 0.729 (0.637–0.820) | 0.723 (0.625–0.817) | 0.735 (0.576–0.878) | 0.789 (0.712–0.857) |
+| SVM (RBF kernel) | 0.819 (0.741–0.892) | 0.933 (0.891–0.964) | 0.156 (0.127–0.188) | 0.579 (0.514–0.655) | 0.975 (0.939–1.000) | 0.182 (0.061–0.324) | 0.845 (0.789–0.895) |
+| Random Forest | 0.805 (0.715–0.881) | 0.922 (0.873–0.958) | 0.166 (0.136–0.194) | 0.740 (0.647–0.820) | 0.691 (0.593–0.797) | 0.788 (0.630–0.914) | 0.778 (0.701–0.849) |
+| Stacking Ensemble | 0.811 (0.730–0.885) | 0.929 (0.884–0.962) | 0.159 (0.130–0.192) | 0.560 (0.492–0.637) | 0.938 (0.882–0.987) | 0.182 (0.062–0.333) | 0.826 (0.762–0.879) |
+| LightGBM | 0.790 (0.702–0.870) | 0.914 (0.863–0.954) | 0.188 (0.165–0.209) | 0.746 (0.652–0.826) | 0.704 (0.605–0.808) | 0.788 (0.625–0.919) | 0.786 (0.709–0.855) |
+| XGBoost | 0.805 (0.718–0.882) | 0.922 (0.874–0.958) | 0.182 (0.160–0.204) | 0.764 (0.679–0.842) | 0.679 (0.583–0.783) | 0.848 (0.706–0.966) | 0.780 (0.704–0.851) |
+| Logistic Regression | 0.802 (0.721–0.875) | 0.927 (0.881–0.959) | 0.176 (0.144–0.207) | 0.764 (0.677–0.844) | 0.679 (0.575–0.785) | 0.848 (0.710–0.964) | 0.780 (0.701–0.852) |
+| CatBoost | 0.804 (0.715–0.879) | 0.924 (0.880–0.958) | 0.166 (0.134–0.198) | 0.731 (0.634–0.815) | 0.704 (0.607–0.808) | 0.758 (0.593–0.892) | 0.781 (0.703–0.851) |
+| Dummy baseline | 0.500 (0.500–0.500) | 0.711 (0.623–0.789) | 0.206 (0.172–0.243) | 0.500 (0.500–0.500) | 1.000 (1.000–1.000) | 0.000 (0.000–0.000) | 0.831 (0.768–0.882) |
+| **Final: calibrated SVM (RBF kernel) @ threshold 0.730** | 0.819 (0.741–0.892) | 0.933 (0.891–0.964) | 0.155 (0.126–0.189) | 0.785 (0.705–0.860) | 0.691 (0.590–0.798) | 0.879 (0.750–0.972) | 0.794 (0.712–0.866) |
 
 ### Statistical comparison (corrected resampled t-test on CV ROC AUC)
 
 | Comparison | t | p-value |
 |---|---|---|
-| CatBoost vs Dummy baseline | 11.33 | 0.0000 |
-| CatBoost vs Logistic Regression | 0.85 | 0.4109 |
-| CatBoost vs SVM (RBF kernel) | 0.90 | 0.3831 |
-| CatBoost vs Random Forest | 0.68 | 0.5069 |
-| CatBoost vs XGBoost | 1.12 | 0.2834 |
-| CatBoost vs LightGBM | 0.61 | 0.5506 |
-| CatBoost vs Stacking Ensemble | 0.33 | 0.7463 |
+| SVM (RBF kernel) vs Dummy baseline | 8.94 | <0.0001 |
+| SVM (RBF kernel) vs Logistic Regression | 0.62 | 0.5427 |
+| SVM (RBF kernel) vs Random Forest | 0.12 | 0.9091 |
+| SVM (RBF kernel) vs XGBoost | 0.39 | 0.7039 |
+| SVM (RBF kernel) vs LightGBM | 0.38 | 0.7070 |
+| SVM (RBF kernel) vs CatBoost | 0.60 | 0.5562 |
+| SVM (RBF kernel) vs Stacking Ensemble | 0.63 | 0.5360 |
 
 
 | | |
@@ -147,7 +149,7 @@ Machine-readable results: [`reports/metrics.json`](reports/metrics.json), [`repo
 |---|---|
 | ![SHAP importance](reports/figures/shap_importance.png) | ![SHAP summary](reports/figures/shap_summary.png) |
 
-The five most important features were **Alkaline Phosphatase (IU/L)**, **Age**, **Total Bilirubin (mg/dL)**, **Aspartate Aminotransferase / AST (IU/L)**, **Alanine Aminotransferase / ALT (IU/L)**. SHAP values describe the model's behaviour, not
+The five most important features were **Albumin (g/dL)**, **Total Proteins (g/dL)**, **Direct Bilirubin (mg/dL)**, **Alkaline Phosphatase (IU/L)**, **Age**. SHAP values describe the model's behaviour, not
 causal effects. The app shows a per-prediction SHAP waterfall for every input.
 
 ## 6. Limitations and ethical considerations
@@ -164,7 +166,7 @@ causal effects. The app shows a per-prediction SHAP waterfall for every input.
 git clone https://github.com/JOBANPREET20/Liver_Disease_Prediction.git && cd Liver_Disease_Prediction
 python -m venv .venv && source .venv/bin/activate
 make install     # pip install -r requirements.txt
-make train       # full study: tuning, repeated CV, bootstrap CIs, SHAP (~3 min on 2 CPUs)
+make train       # full study: tuning, repeated CV, bootstrap CIs, SHAP (~5 min on 2 CPUs)
 make test        # unit, data, model and app tests (pytest)
 make app         # streamlit run app.py
 ```

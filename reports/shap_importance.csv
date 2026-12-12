@@ -1,11 +1,11 @@
 ,mean_abs_shap
-Alkaline Phosphatase (IU/L),0.04779429750591583
-Age,0.03503922785890431
-Total Bilirubin (mg/dL),0.031704834650820475
-Aspartate Aminotransferase / AST (IU/L),0.030852481863383508
-Alanine Aminotransferase / ALT (IU/L),0.027360765302961044
-Direct Bilirubin (mg/dL),0.025629421639499904
-Albumin / Globulin Ratio,0.0157028685150728
-Albumin (g/dL),0.012459419544511578
-Gender,0.011832893588442701
-Total Proteins (g/dL),0.01104329727037995
+Albumin (g/dL),0.057230911642259345
+Total Proteins (g/dL),0.04962518753790173
+Direct Bilirubin (mg/dL),0.04597110751899703
+Alkaline Phosphatase (IU/L),0.032066625722569325
+Age,0.031146600600971165
+Alanine Aminotransferase / ALT (IU/L),0.030562591967516282
+Total Bilirubin (mg/dL),0.02701081857729175
+Aspartate Aminotransferase / AST (IU/L),0.024133349987789522
+Gender,0.012638059307510349
+Albumin / Globulin Ratio,0.012161625315052592

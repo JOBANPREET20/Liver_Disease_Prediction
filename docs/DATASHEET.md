@@ -8,7 +8,7 @@ Following Gebru et al. (2021), *Datasheets for Datasets*. Facts are from the pub
 
 ## Composition
 - **Instances:** 583 rows; each row is one patient.
-- **Target:** `Liver_Disease` — 71.4% positive (Liver disease).
+- **Target:** `Liver_Disease` — 71.2% positive (Liver disease).
 - **Population:** patients from north-east Andhra Pradesh, India.
 - **Missing data:** 0.1% of feature cells overall.
 
@@ -29,7 +29,7 @@ Following Gebru et al. (2021), *Datasheets for Datasets*. Facts are from the pub
 See the original source and citation. Collection protocol, consent and sampling are as documented by the dataset authors.
 
 ## Preprocessing in this repository
-- rows with missing target dropped.
+- rows with missing target and exact duplicate records dropped (so duplicates cannot straddle train/test or CV folds).
 - Imputation, scaling and encoding happen inside the model pipeline (see `src/features.py`); the raw CSV in `dataset/` is unchanged.
 
 ## Uses and known limitations
