@@ -9,7 +9,8 @@ def load_dataset(cfg):
     target = cfg["target"]["name"]
     if cfg["target"].get("mapping"):
         df[target] = df[target].map(cfg["target"]["mapping"])
-    df = df.dropna(subset=[target]).reset_index(drop=True)
+    df = df.dropna(subset=[target])
+    df = df.drop_duplicates(subset=feature_names(cfg) + [target]).reset_index(drop=True)
     if is_classification(cfg):
         df[target] = df[target].astype(int)
     return df
