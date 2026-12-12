@@ -131,7 +131,7 @@ def corrected_resampled_ttest(scores_a, scores_b, n_train, n_test):
     k = len(d)
     var = d.var(ddof=1)
     if var == 0:
-        return 0.0, 1.0
+        return (0.0, 1.0) if d.mean() == 0 else (float(np.sign(d.mean()) * np.inf), 0.0)
     t = d.mean() / np.sqrt((1 / k + n_test / n_train) * var)
     p = 2 * stats.t.sf(abs(t), df=k - 1)
     return float(t), float(p)

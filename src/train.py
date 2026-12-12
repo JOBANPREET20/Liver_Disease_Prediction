@@ -241,7 +241,7 @@ def write_results_markdown(cfg, summary, cv_summary, test_df, sig_df, path):
         lines += ["", f"## Statistical comparison (corrected resampled t-test on CV {METRIC_LABELS[primary]})", "",
                   "| Comparison | t | p-value |", "|---|---|---|"]
         for r in sig_df.itertuples():
-            lines.append(f"| {DISPLAY_NAMES[summary['best_model']]} vs {DISPLAY_NAMES[r.model]} | {r.t_statistic:.2f} | {r.p_value:.4f} |")
+            lines.append(f"| {DISPLAY_NAMES[summary['best_model']]} vs {DISPLAY_NAMES[r.model]} | {r.t_statistic:.2f} | {'<0.0001' if r.p_value < 1e-4 else f'{r.p_value:.4f}'} |")
     Path(path).write_text("\n".join(lines) + "\n")
 
 

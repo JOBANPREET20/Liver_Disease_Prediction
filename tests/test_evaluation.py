@@ -36,6 +36,11 @@ def test_corrected_ttest_identical_scores():
     assert corrected_resampled_ttest(a, a, 400, 100) == (0.0, 1.0)
 
 
+def test_corrected_ttest_constant_advantage():
+    t, p = corrected_resampled_ttest(np.full(10, 0.9), np.full(10, 0.8), 400, 100)
+    assert t == np.inf and p == 0.0
+
+
 def test_decision_curve_treat_none_is_zero():
     y = rng.integers(0, 2, 100)
     assert (decision_curve(y, rng.random(100))["treat_none"] == 0).all()
