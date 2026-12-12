@@ -38,7 +38,7 @@ from .tuning import tune_model
 
 def apply_fast_mode(cfg):
     fast = cfg.get("fast", {})
-    cfg["models"] = fast.get("models", ["dummy", cfg["models"][1], "lightgbm"])
+    cfg["models"] = fast["models"] if "models" in fast else ["dummy", *cfg["models"][1:2], "lightgbm"]
     cfg["tuning"]["n_trials"] = fast.get("n_trials", 2)
     cfg["tuning"]["cv_folds"] = 2
     cfg["evaluation"].update(cv_folds=3, cv_repeats=1, n_bootstrap=30)
