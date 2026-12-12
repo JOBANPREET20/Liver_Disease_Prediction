@@ -178,7 +178,7 @@ def run(cfg, out_dir: Path):
     # 7. Persist model bundle and metadata
     joblib.dump(
         {"model": final_model, "task": task, "threshold": threshold, "best_model": best,
-         "features": [f["name"] for f in cfg["features"]], "background": background},
+         "features": [f["name"] for f in cfg["features"]], "background": background, "config": cfg},
         models_dir / "model_bundle.joblib", compress=3,
     )
     with open(reports / "best_params.json", "w") as f:

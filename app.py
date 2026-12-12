@@ -16,7 +16,14 @@ from src.predict import load_bundle, predict
 
 ROOT = Path(__file__).resolve().parent
 FIGS = ROOT / "reports" / "figures"
-CFG = load_config()
+
+
+@st.cache_resource
+def get_bundle():
+    return load_bundle()
+
+
+CFG = get_bundle().get("config") or load_config()  # the bundle carries the config it was trained with
 THEME = CFG["theme"]
 PLOT_LOCK = threading.Lock()  # pyplot's current-figure state is shared across sessions
 CLASSIFICATION = CFG["task"] == "classification"
@@ -55,11 +62,6 @@ st.markdown(
 """,
     unsafe_allow_html=True,
 )
-
-
-@st.cache_resource
-def get_bundle():
-    return load_bundle()
 
 
 @st.cache_resource
