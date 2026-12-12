@@ -9,6 +9,7 @@ import argparse
 import json
 import platform
 import random
+import tempfile
 import time
 from pathlib import Path
 
@@ -248,12 +249,14 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", default=None, help="Path to config.yaml")
     parser.add_argument("--fast", action="store_true", help="Quick smoke run (few models, trials and rows)")
-    parser.add_argument("--output-dir", default=str(ROOT), help="Where reports/ and saved_models/ are written")
+    parser.add_argument("--output-dir", default=None,
+                        help="Where reports/ and saved_models/ are written (default: repo root, or a temp dir with --fast)")
     args = parser.parse_args(argv)
     cfg = load_config(args.config)
     if args.fast:
         cfg = apply_fast_mode(cfg)
-    return run(cfg, Path(args.output_dir))
+    output_dir = args.output_dir or (Path(tempfile.gettempdir()) / "fast_run" if args.fast else ROOT)
+    return run(cfg, Path(output_dir))
 
 
 if __name__ == "__main__":

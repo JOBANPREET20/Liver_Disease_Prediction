@@ -7,7 +7,7 @@ train:
 	python -m src.train
 
 train-fast:
-	python -m src.train --fast --output-dir /tmp/fast_run
+	python -m src.train --fast
 
 test:
 	pytest -q
