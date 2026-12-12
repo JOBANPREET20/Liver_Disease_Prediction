@@ -78,6 +78,10 @@ the best mean ROC AUC is selected and refitted on the full training set.
 - **Decision threshold.** Chosen on out-of-fold training predictions by Youden’s J statistic, never on the test set.
 - **Class imbalance.** Class-weighted losses (`class_weight='balanced'` / `scale_pos_weight`) during training; PR AUC and balanced accuracy are reported alongside ROC AUC.
 - **Clinical utility.** Decision-curve analysis (net benefit vs. threshold probability; Vickers & Elkin, 2006).
+- **Caveats.** Hyper-parameters were tuned on the same training data used for repeated CV, so CV scores are
+  mildly optimistic and are used only to rank models; the held-out test set gives the unbiased estimate.
+  Percentile bootstrap intervals collapse to a single value when a rate is 0% or 100% on the test set
+  (e.g. no false positives); such intervals understate uncertainty.
 
 **Explainability.** Model-agnostic SHAP values (Lundberg & Lee, 2017) computed in the original feature space for the
 complete deployed pipeline, using a background sample of 50 training rows.
