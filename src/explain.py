@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import shap
 
-from .config import categorical_features, feature_labels, feature_names
+from .config import feature_labels, feature_names
 
 
 class RawFeatureCodec:
@@ -11,7 +11,14 @@ class RawFeatureCodec:
 
     def __init__(self, cfg, X):
         self.columns = feature_names(cfg)
-        self.categories = {c: sorted(X[c].dropna().astype(str).unique()) for c in categorical_features(cfg)}
+        self.categories = {}
+        for f in cfg["features"]:
+            if f["dtype"] != "categorical":
+                continue
+            options = f.get("options") or []
+            options = options.values() if isinstance(options, dict) else options
+            seen = set(X[f["name"]].dropna().astype(str)) | {str(o) for o in options}
+            self.categories[f["name"]] = sorted(seen)
 
     def encode(self, X):
         out = X[self.columns].copy()
