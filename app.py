@@ -15,7 +15,7 @@ from src.predict import load_bundle, predict
 
 ROOT = Path(__file__).resolve().parent
 FIGS = ROOT / "reports" / "figures"
-CFG = load_config(ROOT / "config.yaml")
+CFG = load_config()
 THEME = CFG["theme"]
 CLASSIFICATION = CFG["task"] == "classification"
 
@@ -158,9 +158,10 @@ def prediction_page():
     subheader("Why this prediction? (SHAP)")
     with st.spinner("Computing SHAP explanation..."):
         explanation = explain(bundle["model"], CFG, bundle["background"], input_df, explainer=get_explainer())
-    plt.figure()
+    fig = plt.figure()
     shap.plots.waterfall(explanation[0], max_display=12, show=False)
-    st.pyplot(plt.gcf(), clear_figure=True)
+    st.pyplot(fig)
+    plt.close(fig)
     st.caption("Red bars push the prediction up, blue bars push it down, relative to the average prediction.")
 
 
