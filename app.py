@@ -1,5 +1,6 @@
 """Interactive Streamlit front-end for the trained model (all settings come from config.yaml)."""
 import json
+import threading
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -17,6 +18,7 @@ ROOT = Path(__file__).resolve().parent
 FIGS = ROOT / "reports" / "figures"
 CFG = load_config()
 THEME = CFG["theme"]
+PLOT_LOCK = threading.Lock()  # pyplot's current-figure state is shared across sessions
 CLASSIFICATION = CFG["task"] == "classification"
 
 st.set_page_config(page_title=CFG["title"], page_icon=CFG["icon"], layout="wide", initial_sidebar_state="expanded")
@@ -132,6 +134,8 @@ def prediction_page():
         st.session_state["last_input"] = input_df
     if "last_input" not in st.session_state:
         return
+    if not input_df.equals(st.session_state["last_input"]):
+        st.warning("Inputs changed since the last prediction. Click **Predict** to update the result below.")
     input_df = st.session_state["last_input"]
     result = predict(bundle, input_df).iloc[0]
     app = CFG["app"]
@@ -158,10 +162,11 @@ def prediction_page():
     subheader("Why this prediction? (SHAP)")
     with st.spinner("Computing SHAP explanation..."):
         explanation = explain(bundle["model"], CFG, bundle["background"], input_df, explainer=get_explainer())
-    fig = plt.figure()
-    shap.plots.waterfall(explanation[0], max_display=12, show=False)
-    st.pyplot(fig)
-    plt.close(fig)
+    with PLOT_LOCK:
+        fig = plt.figure()
+        shap.plots.waterfall(explanation[0], max_display=12, show=False)
+        st.pyplot(fig)
+        plt.close(fig)
     st.caption("Red bars push the prediction up, blue bars push it down, relative to the average prediction.")
 
 
