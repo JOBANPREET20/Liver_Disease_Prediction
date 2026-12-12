@@ -12,15 +12,19 @@ from streamlit_option_menu import option_menu
 from src.config import load_config
 from src.data import load_dataset
 from src.explain import build_explainer, explain
-from src.predict import load_bundle, predict
+from src.predict import DEFAULT_BUNDLE, load_bundle, predict
 
 ROOT = Path(__file__).resolve().parent
 FIGS = ROOT / "reports" / "figures"
 
 
 @st.cache_resource
-def get_bundle():
+def _load_bundle(mtime):
     return load_bundle()
+
+
+def get_bundle():
+    return _load_bundle(DEFAULT_BUNDLE.stat().st_mtime)  # reload after retraining
 
 
 CFG = get_bundle().get("config") or load_config()  # the bundle carries the config it was trained with
@@ -64,8 +68,12 @@ st.markdown(
 )
 
 
-@st.cache_resource
 def get_explainer():
+    return _build_explainer(DEFAULT_BUNDLE.stat().st_mtime)
+
+
+@st.cache_resource
+def _build_explainer(mtime):
     bundle = get_bundle()
     return build_explainer(bundle["model"], CFG, bundle["background"])
 
