@@ -1,0 +1,23 @@
+{
+  "metrics": {
+    "Accuracy": 0.7607,
+    "Precision": 0.8161,
+    "Recall": 0.8554,
+    "F1 Score": 0.8353,
+    "ROC AUC": 0.8164
+  },
+  "feature_importance": {
+    "Total_Bilirubin": 0.03848,
+    "Direct_Bilirubin": 0.03565,
+    "Alkaline_Phosphotase": 0.03508,
+    "Alamine_Aminotransferase": 0.03232,
+    "Aspartate_Aminotransferase": 0.02764,
+    "Age": 0.01573,
+    "Gender": 0.00191,
+    "Total_Proteins": -0.00468,
+    "Albumin_and_Globulin_Ratio": -0.01042,
+    "Albumin": -0.01127
+  },
+  "train_size": 466,
+  "test_size": 117
+}
