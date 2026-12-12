@@ -1,0 +1,8 @@
+model,comparison,t_statistic,p_value
+dummy,catboost vs dummy,11.32682556200778,1.955348675694577e-08
+logistic_regression,catboost vs logistic_regression,0.8476366504842213,0.41089786995310873
+svm,catboost vs svm,0.9004627001782856,0.38310256080408966
+random_forest,catboost vs random_forest,0.68119142598798,0.5068622284402133
+xgboost,catboost vs xgboost,1.1155844399205637,0.2833833182914411
+lightgbm,catboost vs lightgbm,0.6115446424632933,0.5506412213243582
+stacking,catboost vs stacking,0.3299521181937068,0.7463213860678843
