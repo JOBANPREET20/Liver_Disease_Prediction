@@ -83,8 +83,7 @@ def get_metrics():  # uncached: must match the (mtime-reloaded) bundle after ret
     return json.loads(path.read_text()) if path.exists() else {}
 
 
-@st.cache_data
-def get_dataset():
+def get_dataset():  # uncached: cheap, and must follow the reloaded bundle's config
     return load_dataset(CFG)
 
 
