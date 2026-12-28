@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below, and cite the dataset in `references`.
+title: 'Liver Disease Prediction: a reproducible machine-learning study'
+authors:
+- family-names: Gill
+  given-names: Jobanpreet
+type: software
+license: Apache-2.0
+repository-code: https://github.com/JOBANPREET20/Liver_Disease_Prediction
+keywords:
+- machine learning
+- explainable AI
+- SHAP
+- XGBoost
+- LightGBM
+- CatBoost
+- Optuna
+- clinical diagnosis (hepatology)
+references:
+- type: dataset
+  title: ILPD (Indian Liver Patient Dataset)
+  year: 2012
+  authors:
+  - name: Ramana, Bendi
+  - name: Venkateswarlu, N.
+  doi: 10.24432/C5D02C

@@ -1,0 +1,154 @@
+# Experiment configuration for Liver Disease Prediction.
+# Edit and re-run `make train` to reproduce or extend the study.
+title: Liver Disease Prediction
+repo: Liver_Disease_Prediction
+icon: 🩸
+tagline: Predict liver disease from routine liver function blood test results.
+theme:
+  primary: '#e17055'
+  secondary: '#fab1a0'
+  menu_icon: droplet
+task: classification
+seed: 42
+data:
+  path: dataset/liver_patient.csv
+  name: Indian Liver Patient Dataset (ILPD), UCI Machine Learning Repository
+  url: https://archive.ics.uci.edu/dataset/225/ilpd+indian+liver+patient+dataset
+  domain: clinical diagnosis (hepatology)
+  population: patients from north-east Andhra Pradesh, India
+target:
+  name: Liver_Disease
+  label: Liver_Disease
+  positive_label: Liver disease
+  negative_label: No liver disease
+imbalanced: true
+models:
+- dummy
+- logistic_regression
+- svm
+- random_forest
+- xgboost
+- lightgbm
+- catboost
+- stacking
+tuning:
+  n_trials: 30
+  cv_folds: 3
+  timeout_per_model: 900
+evaluation:
+  test_size: 0.2
+  cv_folds: 5
+  cv_repeats: 3
+  primary_metric: roc_auc
+  report_metrics:
+  - roc_auc
+  - pr_auc
+  - brier
+  - balanced_accuracy
+  - sensitivity
+  - specificity
+  - f1
+  n_bootstrap: 1000
+  threshold_strategy: youden
+  decision_curve: true
+explain:
+  n_background: 50
+  n_explain: 150
+fast:
+  models:
+  - dummy
+  - logistic_regression
+  - lightgbm
+  n_trials: 2
+  max_rows: 600
+features:
+- name: Age
+  label: Age
+  min: 4
+  max: 90
+  value: 45
+  step: 1
+  dtype: numeric
+  widget: number
+- name: Gender
+  label: Gender
+  options:
+  - Female
+  - Male
+  index: 1
+  dtype: categorical
+  widget: select
+- name: Total_Bilirubin
+  label: Total Bilirubin (mg/dL)
+  min: 0.4
+  max: 75.0
+  value: 1.0
+  step: 0.1
+  format: '%.1f'
+  dtype: numeric
+  widget: number
+- name: Direct_Bilirubin
+  label: Direct Bilirubin (mg/dL)
+  min: 0.1
+  max: 19.7
+  value: 0.3
+  step: 0.01
+  format: '%.2f'
+  dtype: numeric
+  widget: number
+- name: Alkaline_Phosphotase
+  label: Alkaline Phosphatase (IU/L)
+  min: 63
+  max: 2110
+  value: 208
+  step: 1
+  dtype: numeric
+  widget: number
+- name: Alamine_Aminotransferase
+  label: Alanine Aminotransferase / ALT (IU/L)
+  min: 10
+  max: 2000
+  value: 35
+  step: 1
+  dtype: numeric
+  widget: number
+- name: Aspartate_Aminotransferase
+  label: Aspartate Aminotransferase / AST (IU/L)
+  min: 10
+  max: 4929
+  value: 42
+  step: 1
+  dtype: numeric
+  widget: number
+- name: Total_Proteins
+  label: Total Proteins (g/dL)
+  min: 2.7
+  max: 9.6
+  value: 6.6
+  step: 0.1
+  format: '%.1f'
+  dtype: numeric
+  widget: number
+- name: Albumin
+  label: Albumin (g/dL)
+  min: 0.9
+  max: 5.5
+  value: 3.1
+  step: 0.1
+  format: '%.1f'
+  dtype: numeric
+  widget: number
+- name: Albumin_and_Globulin_Ratio
+  label: Albumin / Globulin Ratio
+  min: 0.3
+  max: 2.8
+  value: 0.93
+  step: 0.01
+  format: '%.2f'
+  dtype: numeric
+  widget: number
+app:
+  positive_text: Liver disease is LIKELY ⚠️
+  negative_text: Liver disease is UNLIKELY ✅
+  positive_is_good: false
+  proba_label: Liver disease probability
